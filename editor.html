@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf Notes Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Editor-specific inline overrides/additions to avoid polluting main css too much */
+        .editor-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn-primary {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1a252f;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .btn-success:hover {
+            background-color: #219150;
+        }
+
+        .note-list-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .note-list-item:hover {
+            border-color: #3498db;
+            transform: translateX(2px);
+        }
+
+        .note-list-item.active {
+            border-color: #3498db;
+            background-color: #f8fbff;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            float: right;
+        }
+
+        .preview-area {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .back-link {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-gradient"></div>
+
+    <div class="editor-container">
+        <div class="editor-panel">
+            <div class="header-actions">
+                <h2>Notes Manager</h2>
+                <a href="index.html" class="back-link">← Back to App</a>
+            </div>
+            
+            <div style="max-height: 400px; overflow-y: auto;" id="notes-list">
+                <!-- List will be populated here -->
+            </div>
+            
+            <button id="new-note-btn" class="btn-primary" style="margin-top: auto;">+ New Note</button>
+        </div>
+
+        <div class="editor-panel">
+            <h3 id="form-title">Edit Note</h3>
+            <form id="note-form">
+                <input type="hidden" id="note-id">
+                
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="note-category" class="form-control" required>
+                        <option value="Driver">Driver</option>
+                        <option value="Wood">Wood</option>
+                        <option value="Iron">Iron</option>
+                        <option value="Approach">Approach</option>
+                        <option value="Putter">Putter</option>
+                        <option value="Situation">Situation</option>
+                        <option value="Mental">Mental</option>
+                        <option value="Basic">Basic</option>
+                        <option value="Q&A">Q&A</option>
+                        <option value="Distances">Distances</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="note-title" class="form-control" required placeholder="e.g. ドライバーの基本">
+                </div>
+
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="note-content" class="form-control" required placeholder="Memo content..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn-primary">Save to List (Step 1)</button>
+                </div>
+            </form>
+
+            <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #eee;">
+
+            <div>
+                <h3>Export Data (Step 2)</h3>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">
+                    ブラウザのセキュリティ制限のため、直接ファイルを上書きできません。<br>
+                    下のボタンを押してコードをコピーし、<code>data.js</code> の中身を全て書き換えてください。
+                </p>
+                <div class="preview-area" id="export-preview">// Code will appear here...</div>
+                <button id="copy-btn" class="btn-success">Copy Code to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load existing data -->
+    <script src="data.js"></script>
+    <!-- Editor Logic -->
+    <script src="editor.js"></script>
+</body>
+</html>
