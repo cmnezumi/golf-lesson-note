@@ -98,8 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 content,
                 date: new Date().toISOString().split('T')[0]
             });
-            // Select the new note immediately
-            resetForm(); // or keep it selected? Let's reset for now to show list update
+            resetForm();
         }
 
         renderList();
@@ -120,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Code copied! Now paste it into data.js');
         }).catch(err => {
             console.error('Failed to copy: ', err);
-            // Fallback for some environments
             const textArea = document.createElement("textarea");
             textArea.value = code;
             document.body.appendChild(textArea);
@@ -132,7 +130,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     newNoteBtn.onclick = resetForm;
-
-    // Initial render
     renderList();
 });
